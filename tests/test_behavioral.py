@@ -146,11 +146,11 @@ class TestQuestionAskers:
         author_ids = {item["author_id"] for item in result}
         assert author_ids == {"100", "200", "300"}
 
-    def test_bob_asks_question(self, full_export: ExportData):
-        """Bob asks 'Does anyone know how to fix this bug?'"""
+    def test_bob_asks_questions(self, full_export: ExportData):
+        """Bob asks 2 questions: 'Does anyone know...?' (msg 10) and 'can you help?' (msg 31)."""
         result = question_askers(full_export.messages)
         bob = next(item for item in result if item["author_id"] == "200")
-        assert bob["question_count"] == 1
+        assert bob["question_count"] == 2
 
     def test_handles_empty_messages(self):
         result = question_askers([])
