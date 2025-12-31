@@ -239,6 +239,7 @@ def link_sharers(
 def link_domain_breakdown(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 50,
 ) -> list[dict]:
     """Count links per domain.
 
@@ -271,10 +272,11 @@ def link_domain_breakdown(
                     domain = domain[4:]
                 domain_counts[domain] += 1
 
-    return [
+    results = [
         {"domain": domain, "count": count}
         for domain, count in domain_counts.most_common()
     ]
+    return results[:top_n]
 
 
 def pinned_authors(messages: list[Message]) -> list[dict]:

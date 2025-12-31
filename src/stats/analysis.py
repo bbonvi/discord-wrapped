@@ -165,19 +165,23 @@ def most_used_words(
 
 def duplicate_messages(
     messages: list[Message],
-    min_length: int = 10,
+    min_length: int = 100,
+    min_authors: int = 2,
+    top_n: int = 50,
 ) -> list[dict]:
-    """Find exact duplicate message content.
+    """Find exact duplicate message content posted by multiple authors.
 
-    This is a rare behavior stat - requires ≥3 instances of the same content.
+    Filters for meaningful duplicates: long content, multiple authors.
 
     Args:
         messages: List of messages to analyze
-        min_length: Minimum content length to consider (default: 10 chars)
+        min_length: Minimum content length to consider (default: 100 chars)
+        min_authors: Minimum unique authors required (default: 2)
+        top_n: Number of results to return (default: 50)
 
     Returns:
-        List of dicts with content, count, authors (list of author names),
-        sorted descending by count. Only includes duplicates with ≥3 occurrences.
+        List of dicts with content_preview, count, authors (list of author names),
+        author_count, sorted descending by count.
     """
     if not messages:
         return []
@@ -193,16 +197,17 @@ def duplicate_messages(
         content_data[content]["count"] += 1
         content_data[content]["authors"].add(msg.author.name)
 
-    # Filter to ≥3 instances (rare behavior threshold)
+    # Filter: ≥3 instances AND ≥min_authors unique authors
     results = [
         {
-            "content": content[:100] + ("..." if len(content) > 100 else ""),
-            "full_content": content,
+            "content_preview": content[:100] + ("..." if len(content) > 100 else ""),
             "count": data["count"],
             "authors": sorted(data["authors"]),
+            "author_count": len(data["authors"]),
         }
         for content, data in content_data.items()
-        if data["count"] >= MIN_BEHAVIOR_INSTANCES
+        if data["count"] >= MIN_BEHAVIOR_INSTANCES and len(data["authors"]) >= min_authors
     ]
 
-    return sorted(results, key=lambda x: x["count"], reverse=True)
+    results = sorted(results, key=lambda x: x["count"], reverse=True)
+    return results[:top_n]

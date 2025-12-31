@@ -11,6 +11,7 @@ from src.thresholds import (
 def reply_pairs(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 50,
 ) -> list[dict]:
     """Count reply interactions between user pairs.
 
@@ -61,15 +62,17 @@ def reply_pairs(
     ]
 
     # Filter: at least one user in pair must be qualified
-    return [
+    filtered = [
         r for r in results
         if r["replier_id"] in qualified_authors or r["replied_to_id"] in qualified_authors
     ]
+    return filtered[:top_n]
 
 
 def reply_chains(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 20,
 ) -> list[dict]:
     """Find longest reply chains.
 
@@ -134,7 +137,8 @@ def reply_chains(
             })
 
     results = sorted(results, key=lambda x: x["chain_length"], reverse=True)
-    return [r for r in results if r["root_author_id"] in qualified_authors]
+    filtered = [r for r in results if r["root_author_id"] in qualified_authors]
+    return filtered[:top_n]
 
 
 def mention_magnets(
@@ -222,6 +226,7 @@ def mention_snipers(
 def mutual_admirers(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 50,
 ) -> list[dict]:
     """Find pairs with bidirectional reply interactions.
 
@@ -289,10 +294,11 @@ def mutual_admirers(
     results = sorted(results, key=lambda x: x["total_replies"], reverse=True)
 
     # Filter: at least one user must be qualified
-    return [
+    filtered = [
         r for r in results
         if r["user1_id"] in qualified_authors or r["user2_id"] in qualified_authors
     ]
+    return filtered[:top_n]
 
 
 def ignored_messages(

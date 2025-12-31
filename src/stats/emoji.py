@@ -8,6 +8,7 @@ from src.thresholds import get_qualified_authors, filter_qualified_authors
 def top_emojis_used(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 50,
 ) -> list[dict]:
     """Rank emojis by inline usage count.
 
@@ -37,7 +38,7 @@ def top_emojis_used(
             key = (emoji.code, emoji.name, is_custom)
             emoji_counts[key] += 1
 
-    return [
+    results = [
         {
             "emoji_code": code,
             "emoji_name": name,
@@ -46,11 +47,13 @@ def top_emojis_used(
         }
         for (code, name, is_custom), count in emoji_counts.most_common()
     ]
+    return results[:top_n]
 
 
 def top_reaction_emojis(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 50,
 ) -> list[dict]:
     """Rank emojis by reaction usage count.
 
@@ -80,7 +83,7 @@ def top_reaction_emojis(
             key = (reaction.emoji.code, reaction.emoji.name, is_custom)
             emoji_counts[key] += reaction.count
 
-    return [
+    results = [
         {
             "emoji_code": code,
             "emoji_name": name,
@@ -89,11 +92,13 @@ def top_reaction_emojis(
         }
         for (code, name, is_custom), count in emoji_counts.most_common()
     ]
+    return results[:top_n]
 
 
 def most_reacted_messages(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
+    top_n: int = 20,
 ) -> list[dict]:
     """Rank messages by total reaction count received.
 
@@ -128,7 +133,8 @@ def most_reacted_messages(
                 "content_preview": content_preview,
             })
 
-    return sorted(reacted_messages, key=lambda x: x["reaction_count"], reverse=True)
+    results = sorted(reacted_messages, key=lambda x: x["reaction_count"], reverse=True)
+    return results[:top_n]
 
 
 def reaction_kings(

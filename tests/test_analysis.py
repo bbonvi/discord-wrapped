@@ -145,7 +145,13 @@ class TestDuplicateMessages:
 
     def test_respects_min_length(self, full_export: ExportData):
         """Short messages (< min_length) should be excluded."""
-        # "test" messages have length 4, which is < default 10
-        result = duplicate_messages(full_export.messages, min_length=10)
+        # With min_length=100 (default), fixture has no qualifying duplicates
+        result = duplicate_messages(full_export.messages)
+        # Fixture's "Same message again" is only 19 chars, won't qualify
+        assert len(result) == 0
+
+    def test_requires_multiple_authors(self, full_export: ExportData):
+        """Duplicates need at least 2 different authors by default."""
+        result = duplicate_messages(full_export.messages, min_length=10, min_authors=2)
         for item in result:
-            assert len(item["full_content"]) >= 10
+            assert item["author_count"] >= 2

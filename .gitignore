@@ -1,5 +1,6 @@
 # Data exports (too large for git)
 exports/
+wrapped_results.json
 
 # Python
 __pycache__/
