@@ -1,0 +1,69 @@
+"""Activity thresholds and timezone helpers for statistical fairness.
+
+Thresholds ensure users with minimal activity don't appear in rankings,
+preventing statistical noise from casual participants.
+"""
+from collections import Counter
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from src.models import Message
+
+# Base participation threshold: users must have this many messages to appear in rankings
+MIN_MESSAGES = 200
+
+# Rare behavior threshold: for stats like essay_writers, pinned_authors
+MIN_BEHAVIOR_INSTANCES = 3
+
+# Minimum replies for meaningful response time average
+MIN_REPLIES = 5
+
+# Default timezone for time-based stats
+DEFAULT_TIMEZONE = "Europe/Moscow"
+
+
+def get_qualified_authors(messages: list[Message], min_messages: int = MIN_MESSAGES) -> set[str]:
+    """Return author IDs with at least min_messages.
+
+    Args:
+        messages: List of messages to analyze
+        min_messages: Minimum message count to qualify (default: MIN_MESSAGES)
+
+    Returns:
+        Set of author IDs meeting the threshold
+    """
+    if not messages:
+        return set()
+
+    counts: Counter[str] = Counter()
+    for msg in messages:
+        counts[msg.author.id] += 1
+
+    return {author_id for author_id, count in counts.items() if count >= min_messages}
+
+
+def filter_qualified_authors(results: list[dict], qualified: set[str]) -> list[dict]:
+    """Filter results to only include qualified authors.
+
+    Args:
+        results: List of result dicts with 'author_id' key
+        qualified: Set of qualified author IDs
+
+    Returns:
+        Filtered list preserving original order
+    """
+    return [r for r in results if r["author_id"] in qualified]
+
+
+def convert_to_timezone(dt: datetime, tz_name: str = DEFAULT_TIMEZONE) -> datetime:
+    """Convert datetime to specified timezone.
+
+    Args:
+        dt: Datetime object (should be timezone-aware, typically UTC)
+        tz_name: IANA timezone name (default: Europe/Moscow)
+
+    Returns:
+        Datetime converted to target timezone
+    """
+    target_tz = ZoneInfo(tz_name)
+    return dt.astimezone(target_tz)
