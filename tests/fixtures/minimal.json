@@ -1,0 +1,147 @@
+{
+  "guild": {
+    "id": "123456789",
+    "name": "Test Server",
+    "iconUrl": "https://example.com/icon.png"
+  },
+  "channel": {
+    "id": "987654321",
+    "type": "GuildTextChat",
+    "categoryId": "111111111",
+    "category": "general",
+    "name": "chat",
+    "topic": "Test channel"
+  },
+  "dateRange": {
+    "after": "2025-01-01T00:00:00+00:00",
+    "before": "2025-01-02T00:00:00+00:00"
+  },
+  "exportedAt": "2025-01-02T12:00:00+00:00",
+  "messages": [
+    {
+      "id": "1000000001",
+      "type": "Default",
+      "timestamp": "2025-01-01T10:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Hello everyone!",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "1000000002",
+      "type": "Default",
+      "timestamp": "2025-01-01T10:05:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Hey Alice! How are you?",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "1000000003",
+      "type": "Default",
+      "timestamp": "2025-01-01T10:10:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Doing great! Working on a project.",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "1000000004",
+      "type": "Default",
+      "timestamp": "2025-01-01T10:15:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Nice!",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "1000000005",
+      "type": "Default",
+      "timestamp": "2025-01-01T10:20:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "See you later!",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    }
+  ]
+}
