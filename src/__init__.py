@@ -1,0 +1,1 @@
+# Discord Wrapped - Statistics Generator
