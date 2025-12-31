@@ -95,9 +95,11 @@ class TestConversationKillers:
         assert eve["kill_count"] == 1
 
     def test_total_killers(self, full_export: ExportData):
-        """Only alice and eve have kill counts."""
+        """Alice (2), Eve (1), and Charlie (1) have kill counts."""
         result = conversation_killers(full_export.messages)
-        assert len(result) == 2
+        assert len(result) == 3
+        author_ids = {item["author_id"] for item in result}
+        assert author_ids == {"100", "300", "500"}
 
     def test_handles_empty_messages(self):
         result = conversation_killers([])
@@ -121,16 +123,25 @@ class TestZombieRevivers:
         assert counts == sorted(counts, reverse=True)
 
     def test_three_revivers(self, full_export: ExportData):
-        """Bob revives (msg 22), Charlie revives (msg 37), Alice revives (msg 50)."""
+        """Bob revives (msg 22), Charlie revives (msg 37), Alice revives (msg 38, 50)."""
         result = zombie_revivers(full_export.messages)
         assert len(result) == 3
         author_ids = {item["author_id"] for item in result}
         assert author_ids == {"100", "200", "300"}
 
-    def test_all_revivers_have_one_revival(self, full_export: ExportData):
-        """Each reviver has exactly 1 revival in fixture."""
+    def test_alice_has_two_revivals(self, full_export: ExportData):
+        """Alice revives twice: msg 38 (after 4h gap) and msg 50 (after 17h gap)."""
         result = zombie_revivers(full_export.messages)
-        assert all(item["revival_count"] == 1 for item in result)
+        alice = next(item for item in result if item["author_id"] == "100")
+        assert alice["revival_count"] == 2
+
+    def test_bob_and_charlie_have_one_revival(self, full_export: ExportData):
+        """Bob and Charlie each revive once."""
+        result = zombie_revivers(full_export.messages)
+        bob = next(item for item in result if item["author_id"] == "200")
+        charlie = next(item for item in result if item["author_id"] == "300")
+        assert bob["revival_count"] == 1
+        assert charlie["revival_count"] == 1
 
     def test_handles_empty_messages(self):
         result = zombie_revivers([])
