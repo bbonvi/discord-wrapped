@@ -4,20 +4,37 @@ from collections import Counter
 from urllib.parse import urlparse
 
 from src.models import Message
+from src.thresholds import (
+    get_qualified_authors,
+    filter_qualified_authors,
+    MIN_BEHAVIOR_INSTANCES,
+)
 
 # URL pattern for detecting links in message content
 URL_PATTERN = re.compile(r'https?://[^\s<>"]+')
 
 
-def top_attachment_posters(messages: list[Message]) -> list[dict]:
+def top_attachment_posters(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by total attachment count.
 
-    Returns list of dicts with author_id, author_name, attachment_count,
-    sorted descending by attachment_count. Only includes authors who
-    posted at least 1 attachment.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with author_id, author_name, attachment_count,
+        sorted descending by attachment_count. Only includes qualified authors
+        who posted at least 1 attachment.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     attachment_counts: Counter[str] = Counter()
     author_names: dict[str, str] = {}
@@ -27,7 +44,7 @@ def top_attachment_posters(messages: list[Message]) -> list[dict]:
             attachment_counts[msg.author.id] += len(msg.attachments)
             author_names[msg.author.id] = msg.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -35,6 +52,8 @@ def top_attachment_posters(messages: list[Message]) -> list[dict]:
         }
         for author_id, count in attachment_counts.most_common()
     ]
+
+    return filter_qualified_authors(results, qualified_authors)
 
 
 def _categorize_attachment(content_type: str | None, file_name: str) -> str:
@@ -56,14 +75,29 @@ def _categorize_attachment(content_type: str | None, file_name: str) -> str:
     return "other"
 
 
-def attachment_breakdown(messages: list[Message]) -> dict:
+def attachment_breakdown(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> dict:
     """Categorize attachments by type (image, video, gif, other).
 
-    Returns dict with image, video, gif, other counts and total.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        Dict with image, video, gif, other counts and total.
+        Only counts attachments from qualified authors.
     """
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
+
     counts = {"image": 0, "video": 0, "gif": 0, "other": 0, "total": 0}
 
     for msg in messages:
+        if msg.author.id not in qualified_authors:
+            continue
         for att in msg.attachments:
             category = _categorize_attachment(att.content_type, att.file_name)
             counts[category] += 1
@@ -75,9 +109,13 @@ def attachment_breakdown(messages: list[Message]) -> dict:
 def gif_posters(messages: list[Message]) -> list[dict]:
     """Rank users by gif attachment count.
 
-    Returns list of dicts with author_id, author_name, gif_count,
-    sorted descending by gif_count. Only includes authors who
-    posted at least 1 gif.
+    This is a rare behavior stat. Users must post at least MIN_BEHAVIOR_INSTANCES
+    (3) gifs to appear in results, regardless of their total message count.
+
+    Returns:
+        List of dicts with author_id, author_name, gif_count,
+        sorted descending by gif_count. Only includes authors who
+        posted at least MIN_BEHAVIOR_INSTANCES gifs.
     """
     if not messages:
         return []
@@ -98,15 +136,20 @@ def gif_posters(messages: list[Message]) -> list[dict]:
             "gif_count": count,
         }
         for author_id, count in gif_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
 
 
 def sticker_enthusiasts(messages: list[Message]) -> list[dict]:
     """Rank users by sticker usage count.
 
-    Returns list of dicts with author_id, author_name, sticker_count,
-    sorted descending by sticker_count. Only includes authors who
-    used at least 1 sticker.
+    This is a rare behavior stat. Users must use at least MIN_BEHAVIOR_INSTANCES
+    (3) stickers to appear in results, regardless of their total message count.
+
+    Returns:
+        List of dicts with author_id, author_name, sticker_count,
+        sorted descending by sticker_count. Only includes authors who
+        used at least MIN_BEHAVIOR_INSTANCES stickers.
     """
     if not messages:
         return []
@@ -126,6 +169,7 @@ def sticker_enthusiasts(messages: list[Message]) -> list[dict]:
             "sticker_count": count,
         }
         for author_id, count in sticker_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
 
 
@@ -149,15 +193,27 @@ def _extract_urls(message: Message) -> list[str]:
     return list(urls)
 
 
-def link_sharers(messages: list[Message]) -> list[dict]:
+def link_sharers(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by link count (from embeds or URLs in content).
 
-    Returns list of dicts with author_id, author_name, link_count,
-    sorted descending by link_count. Only includes authors who
-    shared at least 1 link.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with author_id, author_name, link_count,
+        sorted descending by link_count. Only includes qualified authors
+        who shared at least 1 link.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     link_counts: Counter[str] = Counter()
     author_names: dict[str, str] = {}
@@ -168,7 +224,7 @@ def link_sharers(messages: list[Message]) -> list[dict]:
             link_counts[msg.author.id] += len(urls)
             author_names[msg.author.id] = msg.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -177,19 +233,35 @@ def link_sharers(messages: list[Message]) -> list[dict]:
         for author_id, count in link_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def link_domain_breakdown(messages: list[Message]) -> list[dict]:
+
+def link_domain_breakdown(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Count links per domain.
 
-    Returns list of dicts with domain, count,
-    sorted descending by count.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with domain, count, sorted descending by count.
+        Only counts links from qualified authors.
     """
     if not messages:
         return []
 
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
+
     domain_counts: Counter[str] = Counter()
 
     for msg in messages:
+        if msg.author.id not in qualified_authors:
+            continue
         for url in _extract_urls(msg):
             parsed = urlparse(url)
             if parsed.netloc:
@@ -208,9 +280,13 @@ def link_domain_breakdown(messages: list[Message]) -> list[dict]:
 def pinned_authors(messages: list[Message]) -> list[dict]:
     """Rank users by pinned message count.
 
-    Returns list of dicts with author_id, author_name, pinned_count,
-    sorted descending by pinned_count. Only includes authors who
-    have at least 1 pinned message.
+    This is a rare behavior stat. Users must have at least MIN_BEHAVIOR_INSTANCES
+    (3) pinned messages to appear in results, regardless of their total message count.
+
+    Returns:
+        List of dicts with author_id, author_name, pinned_count,
+        sorted descending by pinned_count. Only includes authors who
+        have at least MIN_BEHAVIOR_INSTANCES pinned messages.
     """
     if not messages:
         return []
@@ -230,4 +306,5 @@ def pinned_authors(messages: list[Message]) -> list[dict]:
             "pinned_count": count,
         }
         for author_id, count in pinned_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
