@@ -79,6 +79,7 @@ from src.stats.meta import (
     active_users,
     date_range,
 )
+from src.markdown_formatter import format_markdown
 
 
 def log(message: str, quiet: bool = False) -> None:
@@ -190,6 +191,13 @@ def main():
         default=DEFAULT_TIMEZONE,
         help=f"Timezone for time-based stats (default: {DEFAULT_TIMEZONE})"
     )
+    parser.add_argument(
+        "-f", "--format",
+        type=str,
+        choices=["json", "markdown", "both"],
+        default="json",
+        help="Output format: json, markdown, or both (default: json)"
+    )
 
     args = parser.parse_args()
 
@@ -238,9 +246,20 @@ def main():
     }
 
     # Write output
-    log(f"Writing results to {args.output}...", args.quiet)
-    with open(args.output, "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2, ensure_ascii=False)
+    output_format = args.format
+    json_path = args.output
+    md_path = args.output.with_suffix(".md")
+
+    if output_format in ("json", "both"):
+        log(f"Writing JSON to {json_path}...", args.quiet)
+        with open(json_path, "w", encoding="utf-8") as f:
+            json.dump(output, f, indent=2, ensure_ascii=False)
+
+    if output_format in ("markdown", "both"):
+        log(f"Writing Markdown to {md_path}...", args.quiet)
+        markdown_content = format_markdown(output)
+        with open(md_path, "w", encoding="utf-8") as f:
+            f.write(markdown_content)
 
     log("Done!", args.quiet)
 
