@@ -2,21 +2,36 @@
 from collections import Counter
 
 from src.models import Message
+from src.thresholds import get_qualified_authors, filter_qualified_authors
 
 
-def top_emojis_used(messages: list[Message]) -> list[dict]:
+def top_emojis_used(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank emojis by inline usage count.
 
-    Returns list of dicts with emoji_code, emoji_name, count, is_custom,
-    sorted descending by count.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with emoji_code, emoji_name, count, is_custom,
+        sorted descending by count. Only counts emojis from qualified authors.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Count by (code, name, is_custom) tuple to preserve uniqueness
     emoji_counts: Counter[tuple[str, str, bool]] = Counter()
 
     for msg in messages:
+        if msg.author.id not in qualified_authors:
+            continue
         for emoji in msg.inline_emojis:
             is_custom = emoji.id is not None
             key = (emoji.code, emoji.name, is_custom)
@@ -33,18 +48,33 @@ def top_emojis_used(messages: list[Message]) -> list[dict]:
     ]
 
 
-def top_reaction_emojis(messages: list[Message]) -> list[dict]:
+def top_reaction_emojis(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank emojis by reaction usage count.
 
-    Returns list of dicts with emoji_code, emoji_name, count, is_custom,
-    sorted descending by count. Count is sum of reaction.count across messages.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with emoji_code, emoji_name, count, is_custom,
+        sorted descending by count. Count is sum of reaction.count across messages.
+        Only counts reactions on messages from qualified authors.
     """
     if not messages:
         return []
 
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
+
     emoji_counts: Counter[tuple[str, str, bool]] = Counter()
 
     for msg in messages:
+        if msg.author.id not in qualified_authors:
+            continue
         for reaction in msg.reactions:
             is_custom = reaction.emoji.id is not None
             key = (reaction.emoji.code, reaction.emoji.name, is_custom)
@@ -61,18 +91,32 @@ def top_reaction_emojis(messages: list[Message]) -> list[dict]:
     ]
 
 
-def most_reacted_messages(messages: list[Message]) -> list[dict]:
+def most_reacted_messages(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank messages by total reaction count received.
 
-    Returns list of dicts with message_id, author_id, author_name,
-    reaction_count, content_preview (truncated to 50 chars).
-    Only includes messages with at least 1 reaction.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with message_id, author_id, author_name,
+        reaction_count, content_preview (truncated to 50 chars).
+        Only includes messages with at least 1 reaction from qualified authors.
     """
     if not messages:
         return []
 
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
+
     reacted_messages = []
     for msg in messages:
+        if msg.author.id not in qualified_authors:
+            continue
         total_reactions = sum(r.count for r in msg.reactions)
         if total_reactions > 0:
             content_preview = msg.content[:50] if msg.content else ""
@@ -87,15 +131,27 @@ def most_reacted_messages(messages: list[Message]) -> list[dict]:
     return sorted(reacted_messages, key=lambda x: x["reaction_count"], reverse=True)
 
 
-def reaction_kings(messages: list[Message]) -> list[dict]:
+def reaction_kings(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by total reactions received on their messages.
 
-    Returns list of dicts with author_id, author_name, reaction_count,
-    sorted descending by reaction_count. Only includes authors who received
-    at least 1 reaction.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with author_id, author_name, reaction_count,
+        sorted descending by reaction_count. Only includes qualified authors
+        who received at least 1 reaction.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     reaction_counts: Counter[str] = Counter()
     author_names: dict[str, str] = {}
@@ -106,7 +162,7 @@ def reaction_kings(messages: list[Message]) -> list[dict]:
             reaction_counts[msg.author.id] += total_reactions
             author_names[msg.author.id] = msg.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -115,16 +171,31 @@ def reaction_kings(messages: list[Message]) -> list[dict]:
         for author_id, count in reaction_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def reaction_givers(messages: list[Message]) -> list[dict]:
+
+def reaction_givers(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by total reactions given.
 
-    Returns list of dicts with author_id, author_name, reactions_given,
-    sorted descending by reactions_given. Counts each message a user
-    appears in as a reactor (not duplicated per reaction type).
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with author_id, author_name, reactions_given,
+        sorted descending by reactions_given. Counts each message a user
+        appears in as a reactor (not duplicated per reaction type).
+        Only includes qualified authors.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Count how many messages each user reacted to
     giver_counts: Counter[str] = Counter()
@@ -141,7 +212,7 @@ def reaction_givers(messages: list[Message]) -> list[dict]:
                     giver_counts[user.id] += 1
                     giver_names[user.id] = user.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": giver_names[author_id],
@@ -150,17 +221,34 @@ def reaction_givers(messages: list[Message]) -> list[dict]:
         for author_id, count in giver_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def custom_vs_unicode_ratio(messages: list[Message]) -> dict:
+
+def custom_vs_unicode_ratio(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> dict:
     """Calculate ratio of custom to unicode inline emojis.
 
-    Returns dict with custom_count, unicode_count, total, and custom_ratio.
-    Custom emojis have an id; unicode emojis have id=None.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        Dict with custom_count, unicode_count, total, and custom_ratio.
+        Custom emojis have an id; unicode emojis have id=None.
+        Only counts emojis from qualified authors.
     """
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
+
     custom_count = 0
     unicode_count = 0
 
     for msg in messages:
+        if msg.author.id not in qualified_authors:
+            continue
         for emoji in msg.inline_emojis:
             if emoji.id is not None:
                 custom_count += 1
