@@ -1,32 +1,178 @@
 """Emoji and reaction statistics: usage patterns, reaction leaders."""
+from collections import Counter
+
 from src.models import Message
 
 
 def top_emojis_used(messages: list[Message]) -> list[dict]:
-    """Rank emojis by inline usage count."""
-    raise NotImplementedError
+    """Rank emojis by inline usage count.
+
+    Returns list of dicts with emoji_code, emoji_name, count, is_custom,
+    sorted descending by count.
+    """
+    if not messages:
+        return []
+
+    # Count by (code, name, is_custom) tuple to preserve uniqueness
+    emoji_counts: Counter[tuple[str, str, bool]] = Counter()
+
+    for msg in messages:
+        for emoji in msg.inline_emojis:
+            is_custom = emoji.id is not None
+            key = (emoji.code, emoji.name, is_custom)
+            emoji_counts[key] += 1
+
+    return [
+        {
+            "emoji_code": code,
+            "emoji_name": name,
+            "count": count,
+            "is_custom": is_custom,
+        }
+        for (code, name, is_custom), count in emoji_counts.most_common()
+    ]
 
 
 def top_reaction_emojis(messages: list[Message]) -> list[dict]:
-    """Rank emojis by reaction usage count."""
-    raise NotImplementedError
+    """Rank emojis by reaction usage count.
+
+    Returns list of dicts with emoji_code, emoji_name, count, is_custom,
+    sorted descending by count. Count is sum of reaction.count across messages.
+    """
+    if not messages:
+        return []
+
+    emoji_counts: Counter[tuple[str, str, bool]] = Counter()
+
+    for msg in messages:
+        for reaction in msg.reactions:
+            is_custom = reaction.emoji.id is not None
+            key = (reaction.emoji.code, reaction.emoji.name, is_custom)
+            emoji_counts[key] += reaction.count
+
+    return [
+        {
+            "emoji_code": code,
+            "emoji_name": name,
+            "count": count,
+            "is_custom": is_custom,
+        }
+        for (code, name, is_custom), count in emoji_counts.most_common()
+    ]
 
 
 def most_reacted_messages(messages: list[Message]) -> list[dict]:
-    """Rank messages by total reaction count received."""
-    raise NotImplementedError
+    """Rank messages by total reaction count received.
+
+    Returns list of dicts with message_id, author_id, author_name,
+    reaction_count, content_preview (truncated to 50 chars).
+    Only includes messages with at least 1 reaction.
+    """
+    if not messages:
+        return []
+
+    reacted_messages = []
+    for msg in messages:
+        total_reactions = sum(r.count for r in msg.reactions)
+        if total_reactions > 0:
+            content_preview = msg.content[:50] if msg.content else ""
+            reacted_messages.append({
+                "message_id": msg.id,
+                "author_id": msg.author.id,
+                "author_name": msg.author.name,
+                "reaction_count": total_reactions,
+                "content_preview": content_preview,
+            })
+
+    return sorted(reacted_messages, key=lambda x: x["reaction_count"], reverse=True)
 
 
 def reaction_kings(messages: list[Message]) -> list[dict]:
-    """Rank users by total reactions received on their messages."""
-    raise NotImplementedError
+    """Rank users by total reactions received on their messages.
+
+    Returns list of dicts with author_id, author_name, reaction_count,
+    sorted descending by reaction_count. Only includes authors who received
+    at least 1 reaction.
+    """
+    if not messages:
+        return []
+
+    reaction_counts: Counter[str] = Counter()
+    author_names: dict[str, str] = {}
+
+    for msg in messages:
+        total_reactions = sum(r.count for r in msg.reactions)
+        if total_reactions > 0:
+            reaction_counts[msg.author.id] += total_reactions
+            author_names[msg.author.id] = msg.author.name
+
+    return [
+        {
+            "author_id": author_id,
+            "author_name": author_names[author_id],
+            "reaction_count": count,
+        }
+        for author_id, count in reaction_counts.most_common()
+    ]
 
 
 def reaction_givers(messages: list[Message]) -> list[dict]:
-    """Rank users by total reactions given."""
-    raise NotImplementedError
+    """Rank users by total reactions given.
+
+    Returns list of dicts with author_id, author_name, reactions_given,
+    sorted descending by reactions_given. Counts each message a user
+    appears in as a reactor (not duplicated per reaction type).
+    """
+    if not messages:
+        return []
+
+    # Count how many messages each user reacted to
+    giver_counts: Counter[str] = Counter()
+    giver_names: dict[str, str] = {}
+
+    for msg in messages:
+        # Track unique givers per message to avoid double-counting
+        # if same user reacted with multiple emojis
+        seen_givers: set[str] = set()
+        for reaction in msg.reactions:
+            for user in reaction.users:
+                if user.id not in seen_givers:
+                    seen_givers.add(user.id)
+                    giver_counts[user.id] += 1
+                    giver_names[user.id] = user.name
+
+    return [
+        {
+            "author_id": author_id,
+            "author_name": giver_names[author_id],
+            "reactions_given": count,
+        }
+        for author_id, count in giver_counts.most_common()
+    ]
 
 
 def custom_vs_unicode_ratio(messages: list[Message]) -> dict:
-    """Calculate ratio of custom to unicode inline emojis."""
-    raise NotImplementedError
+    """Calculate ratio of custom to unicode inline emojis.
+
+    Returns dict with custom_count, unicode_count, total, and custom_ratio.
+    Custom emojis have an id; unicode emojis have id=None.
+    """
+    custom_count = 0
+    unicode_count = 0
+
+    for msg in messages:
+        for emoji in msg.inline_emojis:
+            if emoji.id is not None:
+                custom_count += 1
+            else:
+                unicode_count += 1
+
+    total = custom_count + unicode_count
+    custom_ratio = custom_count / total if total > 0 else 0.0
+
+    return {
+        "custom_count": custom_count,
+        "unicode_count": unicode_count,
+        "total": total,
+        "custom_ratio": custom_ratio,
+    }
