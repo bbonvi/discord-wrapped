@@ -22,3 +22,6 @@ env/
 
 # Local development
 .dev/
+
+# uv lock file (optional to track)
+uv.lock
