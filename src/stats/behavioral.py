@@ -4,6 +4,11 @@ from collections import Counter
 from datetime import timedelta
 
 from src.models import Message
+from src.thresholds import (
+    get_qualified_authors,
+    filter_qualified_authors,
+    MIN_BEHAVIOR_INSTANCES,
+)
 
 # Comprehensive emoji regex pattern for unicode emoji detection
 # Covers most emoji ranges: emoticons, symbols, dingbats, supplemental symbols
@@ -59,9 +64,12 @@ def _is_capslock_message(content: str) -> bool:
 def emoji_only_posters(messages: list[Message]) -> list[dict]:
     """Rank users by emoji-only message count.
 
+    This is a rare behavior stat. Users must post at least MIN_BEHAVIOR_INSTANCES
+    (3) emoji-only messages to appear in results, regardless of their total message count.
+
     Returns list of dicts with author_id, author_name, emoji_only_count,
     sorted descending by count. Only includes authors who posted at least
-    1 emoji-only message.
+    MIN_BEHAVIOR_INSTANCES emoji-only messages.
     """
     if not messages:
         return []
@@ -81,18 +89,30 @@ def emoji_only_posters(messages: list[Message]) -> list[dict]:
             "emoji_only_count": count,
         }
         for author_id, count in emoji_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
 
 
-def one_word_responders(messages: list[Message]) -> list[dict]:
+def one_word_responders(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by one-word message count (excluding emoji-only).
 
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
     Returns list of dicts with author_id, author_name, one_word_count,
-    sorted descending by count. Only includes authors who posted at least
-    1 one-word message.
+    sorted descending by count. Only includes qualified authors who posted
+    at least 1 one-word message.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     one_word_counts: Counter[str] = Counter()
     author_names: dict[str, str] = {}
@@ -105,7 +125,7 @@ def one_word_responders(messages: list[Message]) -> list[dict]:
             one_word_counts[msg.author.id] += 1
             author_names[msg.author.id] = msg.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -114,13 +134,18 @@ def one_word_responders(messages: list[Message]) -> list[dict]:
         for author_id, count in one_word_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
+
 
 def essay_writers(messages: list[Message]) -> list[dict]:
     """Rank users by essay message count (>50 words).
 
+    This is a rare behavior stat. Users must write at least MIN_BEHAVIOR_INSTANCES
+    (3) essays to appear in results, regardless of their total message count.
+
     Returns list of dicts with author_id, author_name, essay_count,
     sorted descending by count. Only includes authors who posted at least
-    1 essay-length message.
+    MIN_BEHAVIOR_INSTANCES essay-length messages.
     """
     if not messages:
         return []
@@ -140,18 +165,30 @@ def essay_writers(messages: list[Message]) -> list[dict]:
             "essay_count": count,
         }
         for author_id, count in essay_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
 
 
-def question_askers(messages: list[Message]) -> list[dict]:
+def question_askers(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by question count (messages ending with ?).
 
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
     Returns list of dicts with author_id, author_name, question_count,
-    sorted descending by count. Only includes authors who asked at least
-    1 question.
+    sorted descending by count. Only includes qualified authors who asked
+    at least 1 question.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     question_counts: Counter[str] = Counter()
     author_names: dict[str, str] = {}
@@ -161,7 +198,7 @@ def question_askers(messages: list[Message]) -> list[dict]:
             question_counts[msg.author.id] += 1
             author_names[msg.author.id] = msg.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -170,16 +207,29 @@ def question_askers(messages: list[Message]) -> list[dict]:
         for author_id, count in question_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def capslock_enthusiasts(messages: list[Message]) -> list[dict]:
+
+def capslock_enthusiasts(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by CAPSLOCK message count (>50% uppercase, >3 letters).
 
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
     Returns list of dicts with author_id, author_name, capslock_count,
-    sorted descending by count. Only includes authors who posted at least
-    1 CAPSLOCK message.
+    sorted descending by count. Only includes qualified authors who posted
+    at least 1 CAPSLOCK message.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     capslock_counts: Counter[str] = Counter()
     author_names: dict[str, str] = {}
@@ -189,7 +239,7 @@ def capslock_enthusiasts(messages: list[Message]) -> list[dict]:
             capslock_counts[msg.author.id] += 1
             author_names[msg.author.id] = msg.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -198,16 +248,29 @@ def capslock_enthusiasts(messages: list[Message]) -> list[dict]:
         for author_id, count in capslock_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def ghost_editors(messages: list[Message]) -> list[dict]:
+
+def ghost_editors(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by edit ratio (edited/total messages).
+
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
 
     Returns list of dicts with author_id, author_name, edited_count,
     total_messages, edit_ratio, sorted descending by edit_ratio.
-    Only includes authors who edited at least 1 message.
+    Only includes qualified authors who edited at least 1 message.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     edited_counts: Counter[str] = Counter()
     total_counts: Counter[str] = Counter()
@@ -231,15 +294,19 @@ def ghost_editors(messages: list[Message]) -> list[dict]:
             "edit_ratio": edited / total,
         })
 
-    return sorted(results, key=lambda x: x["edit_ratio"], reverse=True)
+    results = sorted(results, key=lambda x: x["edit_ratio"], reverse=True)
+    return filter_qualified_authors(results, qualified_authors)
 
 
 def late_editors(messages: list[Message]) -> list[dict]:
     """Rank users by late edit count (edits >1 hour after posting).
 
+    This is a rare behavior stat. Users must have at least MIN_BEHAVIOR_INSTANCES
+    (3) late edits to appear in results, regardless of their total message count.
+
     Returns list of dicts with author_id, author_name, late_edit_count,
     sorted descending by count. Only includes authors who made at least
-    1 late edit.
+    MIN_BEHAVIOR_INSTANCES late edits.
     """
     if not messages:
         return []
@@ -261,17 +328,29 @@ def late_editors(messages: list[Message]) -> list[dict]:
             "late_edit_count": count,
         }
         for author_id, count in late_edit_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
 
 
-def monologue_kings(messages: list[Message]) -> list[dict]:
+def monologue_kings(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by max consecutive message streak.
 
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
     Returns list of dicts with author_id, author_name, max_streak,
-    sorted descending by max_streak. Includes all authors who posted.
+    sorted descending by max_streak. Only includes qualified authors who posted.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Sort messages by timestamp to ensure correct order
     sorted_msgs = sorted(messages, key=lambda m: m.timestamp)
@@ -311,15 +390,19 @@ def monologue_kings(messages: list[Message]) -> list[dict]:
         for author_id, streak in max_streaks.items()
     ]
 
-    return sorted(results, key=lambda x: x["max_streak"], reverse=True)
+    results = sorted(results, key=lambda x: x["max_streak"], reverse=True)
+    return filter_qualified_authors(results, qualified_authors)
 
 
 def self_repliers(messages: list[Message]) -> list[dict]:
     """Rank users by self-reply count (replies to own messages).
 
+    This is a rare behavior stat. Users must self-reply at least MIN_BEHAVIOR_INSTANCES
+    (3) times to appear in results, regardless of their total message count.
+
     Returns list of dicts with author_id, author_name, self_reply_count,
     sorted descending by count. Only includes authors who self-replied
-    at least once.
+    at least MIN_BEHAVIOR_INSTANCES times.
     """
     if not messages:
         return []
@@ -346,15 +429,20 @@ def self_repliers(messages: list[Message]) -> list[dict]:
             "self_reply_count": count,
         }
         for author_id, count in self_reply_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
 
 
 def attachment_only_posts(messages: list[Message]) -> list[dict]:
     """Rank users by attachment-only post count (attachments with no text).
 
+    This is a rare behavior stat. Users must post at least MIN_BEHAVIOR_INSTANCES
+    (3) attachment-only messages to appear in results, regardless of their
+    total message count.
+
     Returns list of dicts with author_id, author_name, attachment_only_count,
     sorted descending by count. Only includes authors who posted at least
-    1 attachment-only message.
+    MIN_BEHAVIOR_INSTANCES attachment-only messages.
     """
     if not messages:
         return []
@@ -375,4 +463,5 @@ def attachment_only_posts(messages: list[Message]) -> list[dict]:
             "attachment_only_count": count,
         }
         for author_id, count in attachment_only_counts.most_common()
+        if count >= MIN_BEHAVIOR_INSTANCES
     ]
