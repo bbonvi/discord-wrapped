@@ -3,6 +3,13 @@ from collections import Counter
 from datetime import timedelta
 
 from src.models import Message
+from src.thresholds import (
+    get_qualified_authors,
+    filter_qualified_authors,
+    convert_to_timezone,
+    DEFAULT_TIMEZONE,
+    MIN_REPLIES,
+)
 
 # 4 hour gap threshold for conversation kill/revival detection
 SILENCE_GAP_THRESHOLD = timedelta(hours=4)
@@ -13,15 +20,29 @@ EARLY_BIRD_HOURS = range(5, 8)    # 05:00 - 07:59
 # Regular: 08:00 - 23:59
 
 
-def fastest_responders(messages: list[Message]) -> list[dict]:
+def fastest_responders(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+    min_replies: int = MIN_REPLIES,
+) -> list[dict]:
     """Rank users by average reply latency (fastest first).
 
-    Returns list of dicts with author_id, author_name, avg_response_seconds,
-    reply_count, sorted ascending by avg_response_seconds.
-    Only includes authors who made at least 1 reply.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+        min_replies: Minimum reply count for meaningful average (default: MIN_REPLIES)
+
+    Returns:
+        List of dicts with author_id, author_name, avg_response_seconds,
+        reply_count, sorted ascending by avg_response_seconds.
+        Only includes qualified authors with at least min_replies replies.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Build message ID -> timestamp map
     msg_timestamps: dict[str, float] = {}
@@ -56,18 +77,37 @@ def fastest_responders(messages: list[Message]) -> list[dict]:
         })
 
     # Sort ascending by response time (fastest first)
-    return sorted(results, key=lambda x: x["avg_response_seconds"])
+    results = sorted(results, key=lambda x: x["avg_response_seconds"])
+
+    # Filter by qualified authors
+    results = filter_qualified_authors(results, qualified_authors)
+
+    # Filter by min_replies threshold for meaningful average
+    return [r for r in results if r["reply_count"] >= min_replies]
 
 
-def conversation_killers(messages: list[Message]) -> list[dict]:
+def conversation_killers(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by count of messages that killed the conversation.
 
     A message "kills" the conversation if the next message is 4+ hours later.
-    Returns list of dicts with author_id, author_name, kill_count,
-    sorted descending by kill_count.
+
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with author_id, author_name, kill_count,
+        sorted descending by kill_count. Only includes qualified authors.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Sort messages by timestamp
     sorted_msgs = sorted(messages, key=lambda m: m.timestamp)
@@ -84,7 +124,7 @@ def conversation_killers(messages: list[Message]) -> list[dict]:
             kill_counts[current.author.id] += 1
             author_names[current.author.id] = current.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -93,16 +133,31 @@ def conversation_killers(messages: list[Message]) -> list[dict]:
         for author_id, count in kill_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def zombie_revivers(messages: list[Message]) -> list[dict]:
+
+def zombie_revivers(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+) -> list[dict]:
     """Rank users by count of messages that revived the conversation.
 
     A message "revives" the conversation if the previous message was 4+ hours ago.
-    Returns list of dicts with author_id, author_name, revival_count,
-    sorted descending by revival_count.
+
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+
+    Returns:
+        List of dicts with author_id, author_name, revival_count,
+        sorted descending by revival_count. Only includes qualified authors.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Sort messages by timestamp
     sorted_msgs = sorted(messages, key=lambda m: m.timestamp)
@@ -119,7 +174,7 @@ def zombie_revivers(messages: list[Message]) -> list[dict]:
             revival_counts[current.author.id] += 1
             author_names[current.author.id] = current.author.name
 
-    return [
+    results = [
         {
             "author_id": author_id,
             "author_name": author_names[author_id],
@@ -128,15 +183,32 @@ def zombie_revivers(messages: list[Message]) -> list[dict]:
         for author_id, count in revival_counts.most_common()
     ]
 
+    return filter_qualified_authors(results, qualified_authors)
 
-def weekend_vs_weekday(messages: list[Message]) -> list[dict]:
+
+def weekend_vs_weekday(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+    tz_name: str = DEFAULT_TIMEZONE,
+) -> list[dict]:
     """Show weekend vs weekday message distribution per user.
 
-    Returns list of dicts with author_id, author_name, weekday_count,
-    weekend_count, weekend_ratio, sorted descending by weekend_ratio.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+        tz_name: IANA timezone name for weekday extraction (default: Europe/Moscow)
+
+    Returns:
+        List of dicts with author_id, author_name, weekday_count,
+        weekend_count, weekend_ratio, sorted descending by weekend_ratio.
+        Only includes qualified authors.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     weekday_counts: Counter[str] = Counter()
     weekend_counts: Counter[str] = Counter()
@@ -145,8 +217,9 @@ def weekend_vs_weekday(messages: list[Message]) -> list[dict]:
     for msg in messages:
         author_id = msg.author.id
         author_names[author_id] = msg.author.name
+        local_time = convert_to_timezone(msg.timestamp, tz_name)
         # weekday() returns 0-4 for Mon-Fri, 5-6 for Sat-Sun
-        if msg.timestamp.weekday() >= 5:
+        if local_time.weekday() >= 5:
             weekend_counts[author_id] += 1
         else:
             weekday_counts[author_id] += 1
@@ -167,10 +240,15 @@ def weekend_vs_weekday(messages: list[Message]) -> list[dict]:
             "weekend_ratio": ratio,
         })
 
-    return sorted(results, key=lambda x: x["weekend_ratio"], reverse=True)
+    results = sorted(results, key=lambda x: x["weekend_ratio"], reverse=True)
+    return filter_qualified_authors(results, qualified_authors)
 
 
-def night_owls_early_birds(messages: list[Message]) -> list[dict]:
+def night_owls_early_birds(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+    tz_name: str = DEFAULT_TIMEZONE,
+) -> list[dict]:
     """Categorize users by peak activity hour.
 
     Categories:
@@ -178,10 +256,21 @@ def night_owls_early_birds(messages: list[Message]) -> list[dict]:
     - early_bird: peak hour 5-7 (5:00am to 7:59am)
     - regular: peak hour 8-23 (8:00am to 11:59pm)
 
-    Returns list of dicts with author_id, author_name, peak_hour, category.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+        tz_name: IANA timezone name for hour extraction (default: Europe/Moscow)
+
+    Returns:
+        List of dicts with author_id, author_name, peak_hour, category.
+        Only includes qualified authors.
     """
     if not messages:
         return []
+
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
 
     # Count messages per hour per author
     hour_counts: dict[str, Counter[int]] = {}
@@ -190,7 +279,8 @@ def night_owls_early_birds(messages: list[Message]) -> list[dict]:
     for msg in messages:
         author_id = msg.author.id
         author_names[author_id] = msg.author.name
-        hour = msg.timestamp.hour
+        local_time = convert_to_timezone(msg.timestamp, tz_name)
+        hour = local_time.hour
         if author_id not in hour_counts:
             hour_counts[author_id] = Counter()
         hour_counts[author_id][hour] += 1
@@ -215,22 +305,39 @@ def night_owls_early_birds(messages: list[Message]) -> list[dict]:
             "category": category,
         })
 
-    return results
+    return filter_qualified_authors(results, qualified_authors)
 
 
-def monthly_trends(messages: list[Message]) -> list[dict]:
+def monthly_trends(
+    messages: list[Message],
+    qualified_authors: set[str] | None = None,
+    tz_name: str = DEFAULT_TIMEZONE,
+) -> list[dict]:
     """Show message count histogram by month.
 
-    Returns list of dicts with month (YYYY-MM format), message_count,
-    sorted chronologically by month.
+    Args:
+        messages: List of messages to analyze
+        qualified_authors: Set of author IDs to include. If None, computes from
+                          messages using activity threshold.
+        tz_name: IANA timezone name for month extraction (default: Europe/Moscow)
+
+    Returns:
+        List of dicts with month (YYYY-MM format), message_count,
+        sorted chronologically by month. Only counts messages from qualified authors.
     """
     if not messages:
         return []
 
+    if qualified_authors is None:
+        qualified_authors = get_qualified_authors(messages)
+
     month_counts: Counter[str] = Counter()
 
     for msg in messages:
-        month_key = msg.timestamp.strftime("%Y-%m")
+        if msg.author.id not in qualified_authors:
+            continue
+        local_time = convert_to_timezone(msg.timestamp, tz_name)
+        month_key = local_time.strftime("%Y-%m")
         month_counts[month_key] += 1
 
     # Sort chronologically
