@@ -1,0 +1,1500 @@
+{
+  "guild": {
+    "id": "123456789",
+    "name": "Test Server",
+    "iconUrl": "https://example.com/icon.png"
+  },
+  "channel": {
+    "id": "987654321",
+    "type": "GuildTextChat",
+    "categoryId": "111111111",
+    "category": "general",
+    "name": "main-chat",
+    "topic": "Main discussion channel"
+  },
+  "dateRange": {
+    "after": "2025-01-01T00:00:00+00:00",
+    "before": "2025-02-01T00:00:00+00:00"
+  },
+  "exportedAt": "2025-02-01T12:00:00+00:00",
+  "messages": [
+    {
+      "id": "1",
+      "type": "Default",
+      "timestamp": "2025-01-01T08:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": true,
+      "content": "Welcome to our server! Please read the rules.",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {"id": null, "name": "👍", "code": "👍", "isAnimated": false, "imageUrl": null},
+          "count": 5,
+          "users": [
+            {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "color": "#00FF00", "isBot": false, "avatarUrl": null},
+            {"id": "300", "name": "charlie", "discriminator": "0000", "nickname": "Charlie", "color": "#0000FF", "isBot": false, "avatarUrl": null},
+            {"id": "400", "name": "diana", "discriminator": "0000", "nickname": "Diana", "color": "#FFFF00", "isBot": false, "avatarUrl": null},
+            {"id": "500", "name": "eve", "discriminator": "0000", "nickname": "Eve", "color": "#FF00FF", "isBot": false, "avatarUrl": null},
+            {"id": "600", "name": "testbot", "discriminator": "0000", "nickname": "TestBot", "color": "#888888", "isBot": true, "avatarUrl": null}
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "2",
+      "type": "Default",
+      "timestamp": "2025-01-01T09:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Hey everyone! :wave: :smile:",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": [
+        {"id": null, "name": "wave", "code": "👋", "isAnimated": false, "imageUrl": null},
+        {"id": null, "name": "smile", "code": "😊", "isAnimated": false, "imageUrl": null}
+      ]
+    },
+    {
+      "id": "3",
+      "type": "Reply",
+      "timestamp": "2025-01-01T09:05:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Welcome Bob!",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [
+        {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "isBot": false}
+      ],
+      "reference": {"messageId": "2", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "4",
+      "type": "Default",
+      "timestamp": "2025-01-01T10:00:00+00:00",
+      "timestampEdited": "2025-01-01T10:05:00+00:00",
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Check out this cool image I edited!",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [
+        {
+          "id": "att1",
+          "url": "https://example.com/image.png",
+          "fileName": "cool_image.png",
+          "fileSizeBytes": 102400,
+          "contentType": "image/png"
+        }
+      ],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {"id": "emoji1", "name": "custom_emoji", "code": "custom_emoji", "isAnimated": false, "imageUrl": "https://example.com/emoji1.png"},
+          "count": 2,
+          "users": [
+            {"id": "100", "name": "alice", "discriminator": "0000", "nickname": "Admin Alice", "color": "#FF0000", "isBot": false, "avatarUrl": null},
+            {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "color": "#00FF00", "isBot": false, "avatarUrl": null}
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "5",
+      "type": "Default",
+      "timestamp": "2025-01-01T11:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [
+        {
+          "id": "att2",
+          "url": "https://example.com/video.mp4",
+          "fileName": "funny_video.mp4",
+          "fileSizeBytes": 5242880,
+          "contentType": "video/mp4"
+        }
+      ],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "6",
+      "type": "Default",
+      "timestamp": "2025-01-01T12:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "😂😂😂",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": [
+        {"id": null, "name": "joy", "code": "😂", "isAnimated": false, "imageUrl": null},
+        {"id": null, "name": "joy", "code": "😂", "isAnimated": false, "imageUrl": null},
+        {"id": null, "name": "joy", "code": "😂", "isAnimated": false, "imageUrl": null}
+      ]
+    },
+    {
+      "id": "7",
+      "type": "Default",
+      "timestamp": "2025-01-01T13:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Check out this link: https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [
+        {
+          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "title": "Rick Astley - Never Gonna Give You Up",
+          "description": "The official video for Never Gonna Give You Up"
+        }
+      ],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {"id": null, "name": "🎵", "code": "🎵", "isAnimated": false, "imageUrl": null},
+          "count": 3,
+          "users": [
+            {"id": "100", "name": "alice", "discriminator": "0000", "nickname": "Admin Alice", "color": "#FF0000", "isBot": false, "avatarUrl": null},
+            {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "color": "#00FF00", "isBot": false, "avatarUrl": null},
+            {"id": "300", "name": "charlie", "discriminator": "0000", "nickname": "Charlie", "color": "#0000FF", "isBot": false, "avatarUrl": null}
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "8",
+      "type": "Default",
+      "timestamp": "2025-01-01T14:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "THIS IS SO EXCITING!!!",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "9",
+      "type": "Reply",
+      "timestamp": "2025-01-01T14:01:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Calm down lol",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "8", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "10",
+      "type": "Default",
+      "timestamp": "2025-01-01T15:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Does anyone know how to fix this bug?",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "11",
+      "type": "Default",
+      "timestamp": "2025-01-01T16:00:00+00:00",
+      "timestampEdited": "2025-01-01T18:30:00+00:00",
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Here is a really long message that I wrote because I have a lot to say about this particular topic and I want to make sure that everyone understands my point of view on this matter. I think it is important to communicate clearly and thoroughly, especially when discussing complex issues that require careful consideration. In my experience, taking the time to explain things in detail leads to better understanding and fewer misunderstandings down the line.",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {"id": null, "name": "👀", "code": "👀", "isAnimated": false, "imageUrl": null},
+          "count": 2,
+          "users": [
+            {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "color": "#00FF00", "isBot": false, "avatarUrl": null},
+            {"id": "300", "name": "charlie", "discriminator": "0000", "nickname": "Charlie", "color": "#0000FF", "isBot": false, "avatarUrl": null}
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "12",
+      "type": "Default",
+      "timestamp": "2025-01-01T17:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [
+        {
+          "id": "att3",
+          "url": "https://example.com/funny.gif",
+          "fileName": "reaction.gif",
+          "fileSizeBytes": 512000,
+          "contentType": "image/gif"
+        }
+      ],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "13",
+      "type": "Default",
+      "timestamp": "2025-01-01T18:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "@TestBot roll 1d20",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [
+        {"id": "600", "name": "testbot", "discriminator": "0000", "nickname": "TestBot", "isBot": true}
+      ],
+      "inlineEmojis": []
+    },
+    {
+      "id": "14",
+      "type": "Default",
+      "timestamp": "2025-01-01T18:00:05+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "🎲 You rolled: **17**",
+      "author": {
+        "id": "600",
+        "name": "testbot",
+        "discriminator": "0000",
+        "nickname": "TestBot",
+        "color": "#888888",
+        "isBot": true,
+        "roles": [{"id": "r2", "name": "Bot", "color": "#888888", "position": 5}],
+        "avatarUrl": "https://example.com/bot.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": [
+        {"id": null, "name": "game_die", "code": "🎲", "isAnimated": false, "imageUrl": null}
+      ]
+    },
+    {
+      "id": "15",
+      "type": "Reply",
+      "timestamp": "2025-01-01T18:01:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Nice roll!",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "14", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "16",
+      "type": "Default",
+      "timestamp": "2025-01-01T19:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "ok",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "17",
+      "type": "Default",
+      "timestamp": "2025-01-01T20:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Here's another twitter link https://twitter.com/example/status/123",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [
+        {
+          "url": "https://twitter.com/example/status/123",
+          "title": "Tweet",
+          "description": "Example tweet content"
+        }
+      ],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "18",
+      "type": "Default",
+      "timestamp": "2025-01-01T21:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [
+        {
+          "id": "sticker1",
+          "name": "PartyBlob",
+          "format": "Png"
+        }
+      ],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "19",
+      "type": "Default",
+      "timestamp": "2025-01-01T22:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Same message again",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "20",
+      "type": "Default",
+      "timestamp": "2025-01-01T23:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Same message again",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "21",
+      "type": "Default",
+      "timestamp": "2025-01-02T00:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Goodnight everyone",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "22",
+      "type": "Default",
+      "timestamp": "2025-01-02T08:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Good morning! First message after long break",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "23",
+      "type": "Default",
+      "timestamp": "2025-01-02T08:05:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Morning!",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "24",
+      "type": "Default",
+      "timestamp": "2025-01-02T09:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": ":custom_emoji: :another_emoji:",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": [
+        {"id": "emoji2", "name": "custom_emoji", "code": "custom_emoji", "isAnimated": false, "imageUrl": "https://example.com/emoji2.png"},
+        {"id": "emoji3", "name": "another_emoji", "code": "another_emoji", "isAnimated": true, "imageUrl": "https://example.com/emoji3.gif"}
+      ]
+    },
+    {
+      "id": "25",
+      "type": "Reply",
+      "timestamp": "2025-01-02T09:01:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "I'm replying to myself lol",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "24", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "26",
+      "type": "Default",
+      "timestamp": "2025-01-02T10:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Just posting",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "27",
+      "type": "Default",
+      "timestamp": "2025-01-02T10:00:30+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Another message",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "28",
+      "type": "Default",
+      "timestamp": "2025-01-02T10:01:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "And one more",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "29",
+      "type": "Default",
+      "timestamp": "2025-01-02T10:01:30+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "I'm on a roll",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "30",
+      "type": "Default",
+      "timestamp": "2025-01-02T10:02:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Last one I promise",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "31",
+      "type": "Default",
+      "timestamp": "2025-01-02T11:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Hey @Alice can you help?",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [
+        {"id": "100", "name": "alice", "discriminator": "0000", "nickname": "Admin Alice", "isBot": false}
+      ],
+      "inlineEmojis": []
+    },
+    {
+      "id": "32",
+      "type": "Reply",
+      "timestamp": "2025-01-02T11:05:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Sure! What do you need?",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "31", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "33",
+      "type": "Default",
+      "timestamp": "2025-01-02T12:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Check this https://github.com/example/repo",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "34",
+      "type": "Default",
+      "timestamp": "2025-01-02T13:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [
+        {
+          "id": "att4",
+          "url": "https://example.com/doc.pdf",
+          "fileName": "document.pdf",
+          "fileSizeBytes": 1024000,
+          "contentType": "application/pdf"
+        }
+      ],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "35",
+      "type": "Default",
+      "timestamp": "2025-01-02T14:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [
+        {
+          "id": "sticker2",
+          "name": "WaveBlob",
+          "format": "Apng"
+        }
+      ],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "36",
+      "type": "Default",
+      "timestamp": "2025-01-02T15:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Saturday vibes!",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "37",
+      "type": "Default",
+      "timestamp": "2025-01-03T02:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Late night gaming session",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "38",
+      "type": "Default",
+      "timestamp": "2025-01-03T06:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Early bird here!",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "39",
+      "type": "Default",
+      "timestamp": "2025-01-03T08:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "test",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "40",
+      "type": "Default",
+      "timestamp": "2025-01-03T09:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "test",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "41",
+      "type": "Default",
+      "timestamp": "2025-01-03T10:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Hey @Diana @Eve want to join us?",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [
+        {"id": "400", "name": "diana", "discriminator": "0000", "nickname": "Diana", "isBot": false},
+        {"id": "500", "name": "eve", "discriminator": "0000", "nickname": "Eve", "isBot": false}
+      ],
+      "inlineEmojis": []
+    },
+    {
+      "id": "42",
+      "type": "Reply",
+      "timestamp": "2025-01-03T10:02:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Yes!",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "41", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "43",
+      "type": "Default",
+      "timestamp": "2025-01-03T11:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": true,
+      "content": "Important announcement: Server maintenance tomorrow!",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {"id": null, "name": "📌", "code": "📌", "isAnimated": false, "imageUrl": null},
+          "count": 4,
+          "users": [
+            {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "color": "#00FF00", "isBot": false, "avatarUrl": null},
+            {"id": "300", "name": "charlie", "discriminator": "0000", "nickname": "Charlie", "color": "#0000FF", "isBot": false, "avatarUrl": null},
+            {"id": "400", "name": "diana", "discriminator": "0000", "nickname": "Diana", "color": "#FFFF00", "isBot": false, "avatarUrl": null},
+            {"id": "500", "name": "eve", "discriminator": "0000", "nickname": "Eve", "color": "#FF00FF", "isBot": false, "avatarUrl": null}
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "44",
+      "type": "Default",
+      "timestamp": "2025-01-03T12:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "random words here",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "45",
+      "type": "Default",
+      "timestamp": "2025-01-03T13:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "more random words here",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "46",
+      "type": "Default",
+      "timestamp": "2025-01-03T14:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "500",
+        "name": "eve",
+        "discriminator": "0000",
+        "nickname": "Eve",
+        "color": "#FF00FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/eve.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [
+        {
+          "id": "sticker1",
+          "name": "PartyBlob",
+          "format": "Png"
+        }
+      ],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "47",
+      "type": "Default",
+      "timestamp": "2025-01-03T15:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "lol",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "48",
+      "type": "Default",
+      "timestamp": "2025-01-03T16:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "brb",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "49",
+      "type": "Default",
+      "timestamp": "2025-01-03T17:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "See you all tomorrow!",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "50",
+      "type": "Default",
+      "timestamp": "2025-01-04T10:00:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Hey everyone, back from maintenance",
+      "author": {
+        "id": "100",
+        "name": "alice",
+        "discriminator": "0000",
+        "nickname": "Admin Alice",
+        "color": "#FF0000",
+        "isBot": false,
+        "roles": [{"id": "r1", "name": "Admin", "color": "#FF0000", "position": 10}],
+        "avatarUrl": "https://example.com/alice.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {"id": null, "name": "🎉", "code": "🎉", "isAnimated": false, "imageUrl": null},
+          "count": 3,
+          "users": [
+            {"id": "200", "name": "bob", "discriminator": "0000", "nickname": "Bob", "color": "#00FF00", "isBot": false, "avatarUrl": null},
+            {"id": "300", "name": "charlie", "discriminator": "0000", "nickname": "Charlie", "color": "#0000FF", "isBot": false, "avatarUrl": null},
+            {"id": "400", "name": "diana", "discriminator": "0000", "nickname": "Diana", "color": "#FFFF00", "isBot": false, "avatarUrl": null}
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "51",
+      "type": "Reply",
+      "timestamp": "2025-01-04T10:01:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Welcome back!",
+      "author": {
+        "id": "200",
+        "name": "bob",
+        "discriminator": "0000",
+        "nickname": "Bob",
+        "color": "#00FF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/bob.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "50", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "52",
+      "type": "Reply",
+      "timestamp": "2025-01-04T10:02:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Glad to have you back!",
+      "author": {
+        "id": "300",
+        "name": "charlie",
+        "discriminator": "0000",
+        "nickname": "Charlie",
+        "color": "#0000FF",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/charlie.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "50", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    },
+    {
+      "id": "53",
+      "type": "Reply",
+      "timestamp": "2025-01-04T10:03:00+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "Same!",
+      "author": {
+        "id": "400",
+        "name": "diana",
+        "discriminator": "0000",
+        "nickname": "Diana",
+        "color": "#FFFF00",
+        "isBot": false,
+        "roles": [],
+        "avatarUrl": "https://example.com/diana.png"
+      },
+      "attachments": [],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [],
+      "mentions": [],
+      "reference": {"messageId": "52", "channelId": "987654321", "guildId": "123456789"},
+      "inlineEmojis": []
+    }
+  ]
+}
