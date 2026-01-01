@@ -19,19 +19,19 @@ class TestHelperFunctions:
     """Tests for formatting helper functions."""
 
     def test_format_number_integer(self):
-        assert _format_number(1000) == "1,000"
-        assert _format_number(1234567) == "1,234,567"
+        assert _format_number(1000) == "1 000"
+        assert _format_number(1234567) == "1 234 567"
         assert _format_number(42) == "42"
 
     def test_format_number_float(self):
-        assert _format_number(3.14159) == "3.14"
-        assert _format_number(1000.5) == "1,000.50"
+        assert _format_number(3.14159) == "3,14"
+        assert _format_number(1000.5) == "1 000,50"
 
     def test_format_seconds(self):
-        assert _format_seconds(30) == "30.0s"
-        assert _format_seconds(90) == "1.5m"
-        assert _format_seconds(3600) == "1.0h"
-        assert _format_seconds(7200) == "2.0h"
+        assert _format_seconds(30) == "30.0 сек"
+        assert _format_seconds(90) == "1.5 мин"
+        assert _format_seconds(3600) == "1.0 ч"
+        assert _format_seconds(7200) == "2.0 ч"
 
     def test_format_percent(self):
         assert _format_percent(0.5) == "50.0%"
@@ -46,36 +46,36 @@ class TestHelperFunctions:
         assert _medal(10) == ""
 
     def test_leaderboard_empty(self):
-        assert _leaderboard([], "count", "items") == "_No data_\n"
+        assert _leaderboard([], "count", "элементов") == "_Нет данных_\n"
 
     def test_leaderboard_basic(self):
         items = [
-            {"author_name": "Alice", "count": 100},
-            {"author_name": "Bob", "count": 50},
-            {"author_name": "Charlie", "count": 25},
+            {"author_id": "1", "author_name": "Alice", "count": 100},
+            {"author_id": "2", "author_name": "Bob", "count": 50},
+            {"author_id": "3", "author_name": "Charlie", "count": 25},
         ]
-        result = _leaderboard(items, "count", "messages")
-        assert "🥇 **Alice**" in result
-        assert "100 messages" in result
-        assert "🥈 **Bob**" in result
-        assert "🥉 **Charlie**" in result
+        result = _leaderboard(items, "count", "сообщений")
+        assert "🥇 <@1>" in result
+        assert "100 сообщений" in result
+        assert "🥈 <@2>" in result
+        assert "🥉 <@3>" in result
 
     def test_leaderboard_respects_top_n(self):
-        items = [{"author_name": f"User{i}", "count": 100-i} for i in range(20)]
+        items = [{"author_id": str(i), "author_name": f"User{i}", "count": 100-i} for i in range(20)]
         result = _leaderboard(items, "count", "items", top_n=5)
-        assert "User0" in result
-        assert "User4" in result
-        assert "User5" not in result
+        assert "<@0>" in result
+        assert "<@4>" in result
+        assert "<@5>" not in result
 
     def test_bar_chart_empty(self):
-        assert _bar_chart({}) == "_No data_\n"
+        assert _bar_chart({}) == "_Нет данных_\n"
 
     def test_bar_chart_basic(self):
         data = {"A": 10, "B": 5}
         result = _bar_chart(data)
         assert "A" in result
         assert "B" in result
-        assert "█" in result
+        assert "▪" in result
 
 
 class TestFormatMarkdown:
@@ -162,30 +162,30 @@ class TestFormatMarkdown:
 
     def test_includes_date_range(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
-        assert "Jan 01, 2024" in result
-        assert "Dec 31, 2024" in result
-        assert "365 days" in result
+        assert "1 января 2024" in result
+        assert "31 декабря 2024" in result
+        assert "365 дней" in result
 
     def test_includes_summary_stats(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
-        assert "10,000" in result  # total messages
+        assert "10 000" in result  # total messages
         assert "30" in result  # qualified users
 
     def test_includes_top_posters(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
-        assert "Alice" in result
-        assert "5,000 messages" in result
+        assert "<@1>" in result  # Discord mention format
+        assert "5 000 сообщений" in result
 
     def test_includes_timezone_footer(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
-        assert "Timezone: UTC" in result
+        assert "Часовой пояс: UTC" in result
 
     def test_handles_empty_stats_gracefully(self, minimal_stats_data):
         """Empty arrays should not cause errors."""
         minimal_stats_data["stats"]["top_posters"] = []
         result = format_markdown(minimal_stats_data)
         assert isinstance(result, str)
-        assert "Most Active Members" in result
+        assert "Самые активные участники" in result
 
 
 class TestCLIMarkdownOutput:
