@@ -18,7 +18,7 @@ def top_emojis_used(
                           messages using activity threshold.
 
     Returns:
-        List of dicts with emoji_code, emoji_name, count, is_custom,
+        List of dicts with emoji_code, emoji_name, emoji_id, count, is_custom, is_animated,
         sorted descending by count. Only counts emojis from qualified authors.
     """
     if not messages:
@@ -27,25 +27,27 @@ def top_emojis_used(
     if qualified_authors is None:
         qualified_authors = get_qualified_authors(messages)
 
-    # Count by (code, name, is_custom) tuple to preserve uniqueness
-    emoji_counts: Counter[tuple[str, str, bool]] = Counter()
+    # Count by (id, code, name, is_custom, is_animated) tuple to preserve uniqueness
+    emoji_counts: Counter[tuple[str | None, str, str, bool, bool]] = Counter()
 
     for msg in messages:
         if msg.author.id not in qualified_authors:
             continue
         for emoji in msg.inline_emojis:
             is_custom = emoji.id is not None
-            key = (emoji.code, emoji.name, is_custom)
+            key = (emoji.id, emoji.code, emoji.name, is_custom, emoji.is_animated)
             emoji_counts[key] += 1
 
     results = [
         {
+            "emoji_id": emoji_id,
             "emoji_code": code,
             "emoji_name": name,
             "count": count,
             "is_custom": is_custom,
+            "is_animated": is_animated,
         }
-        for (code, name, is_custom), count in emoji_counts.most_common()
+        for (emoji_id, code, name, is_custom, is_animated), count in emoji_counts.most_common()
     ]
     return results[:top_n]
 
@@ -63,7 +65,7 @@ def top_reaction_emojis(
                           messages using activity threshold.
 
     Returns:
-        List of dicts with emoji_code, emoji_name, count, is_custom,
+        List of dicts with emoji_code, emoji_name, emoji_id, count, is_custom, is_animated,
         sorted descending by count. Count is sum of reaction.count across messages.
         Only counts reactions on messages from qualified authors.
     """
@@ -73,24 +75,26 @@ def top_reaction_emojis(
     if qualified_authors is None:
         qualified_authors = get_qualified_authors(messages)
 
-    emoji_counts: Counter[tuple[str, str, bool]] = Counter()
+    emoji_counts: Counter[tuple[str | None, str, str, bool, bool]] = Counter()
 
     for msg in messages:
         if msg.author.id not in qualified_authors:
             continue
         for reaction in msg.reactions:
             is_custom = reaction.emoji.id is not None
-            key = (reaction.emoji.code, reaction.emoji.name, is_custom)
+            key = (reaction.emoji.id, reaction.emoji.code, reaction.emoji.name, is_custom, reaction.emoji.is_animated)
             emoji_counts[key] += reaction.count
 
     results = [
         {
+            "emoji_id": emoji_id,
             "emoji_code": code,
             "emoji_name": name,
             "count": count,
             "is_custom": is_custom,
+            "is_animated": is_animated,
         }
-        for (code, name, is_custom), count in emoji_counts.most_common()
+        for (emoji_id, code, name, is_custom, is_animated), count in emoji_counts.most_common()
     ]
     return results[:top_n]
 

@@ -1,10 +1,11 @@
 """Pytest configuration and shared fixtures."""
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import pytest
 
 from src.parser import load_export
-from src.models import ExportData
+from src.models import ExportData, Message, Author
 
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
@@ -46,3 +47,23 @@ def minimal_export(minimal_export_path: Path) -> ExportData:
 def full_export(full_export_path: Path) -> ExportData:
     """Load full fixture as parsed ExportData."""
     return load_export(full_export_path)
+
+
+@pytest.fixture
+def make_message():
+    """Factory fixture to create Message objects for testing."""
+    def _make_message(
+        id: str = "1",
+        author_id: str = "100",
+        author_name: str = "TestUser",
+        content: str = "",
+        is_bot: bool = False,
+    ) -> Message:
+        return Message(
+            id=id,
+            type="Default",
+            timestamp=datetime.now(timezone.utc),
+            author=Author(id=author_id, name=author_name, is_bot=is_bot),
+            content=content,
+        )
+    return _make_message

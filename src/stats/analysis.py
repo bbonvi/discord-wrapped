@@ -1,4 +1,5 @@
 """Content analysis statistics: text analysis of message content."""
+import re
 from collections import Counter
 
 from src.models import Message
@@ -8,8 +9,44 @@ from src.thresholds import (
     MIN_BEHAVIOR_INSTANCES,
 )
 
-# Common stopwords to filter from word frequency
+# Emoji pattern for detecting emoji-only content
+EMOJI_PATTERN = re.compile(
+    r"[\U0001F600-\U0001F64F"  # Emoticons
+    r"\U0001F300-\U0001F5FF"   # Misc Symbols and Pictographs
+    r"\U0001F680-\U0001F6FF"   # Transport and Map
+    r"\U0001F1E0-\U0001F1FF"   # Flags
+    r"\U00002702-\U000027B0"   # Dingbats
+    r"\U0001F900-\U0001F9FF"   # Supplemental Symbols
+    r"\U0001FA00-\U0001FA6F"   # Chess Symbols
+    r"\U0001FA70-\U0001FAFF"   # Symbols Extended-A
+    r"\U00002600-\U000026FF"   # Misc symbols
+    r"\U00002300-\U000023FF"   # Misc Technical
+    r"]+",
+    re.UNICODE
+)
+
+# URL pattern for detecting URL-only content
+URL_PATTERN = re.compile(r'https?://[^\s<>"]+')
+
+
+def _is_emoji_only(content: str) -> bool:
+    """Check if content consists only of emoji characters (and whitespace)."""
+    if not content or not content.strip():
+        return False
+    stripped = EMOJI_PATTERN.sub("", content)
+    return stripped.strip() == ""
+
+
+def _is_url_only(content: str) -> bool:
+    """Check if content consists only of URLs (and whitespace)."""
+    if not content or not content.strip():
+        return False
+    stripped = URL_PATTERN.sub("", content)
+    return stripped.strip() == ""
+
+# Common stopwords to filter from word frequency (English + Russian)
 STOPWORDS = {
+    # English
     "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for",
     "of", "is", "it", "be", "are", "was", "were", "been", "being",
     "have", "has", "had", "do", "does", "did", "will", "would", "could",
@@ -22,6 +59,52 @@ STOPWORDS = {
     "where", "why", "how", "all", "each", "few", "more", "most", "other",
     "some", "such", "no", "not", "only", "own", "same", "so", "than", "too",
     "very", "just", "now", "also", "if", "any", "because", "even", "while",
+    # Russian - basic
+    "это", "что", "как", "так", "все", "там", "меня", "мне", "уже", "если",
+    "вот", "просто", "нет", "тут", "еще", "ещё", "только", "его", "она",
+    "они", "был", "было", "были", "быть", "когда", "где", "кто", "чем",
+    "или", "для", "при", "без", "под", "над", "между", "через", "после",
+    "перед", "потому", "зачем", "почему", "сейчас", "тогда", "здесь",
+    "туда", "сюда", "откуда", "куда", "чтобы", "можно", "нужно", "надо",
+    "тоже", "также", "очень", "даже", "ведь", "него", "нее", "них", "ним",
+    "ней", "нём", "неё", "тебя", "тебе", "тобой", "себя", "себе", "собой",
+    "вас", "вам", "вами", "нас", "нам", "нами", "ему", "ими", "свой",
+    "своя", "свои", "своё", "мой", "моя", "мои", "моё", "твой", "твоя",
+    "твои", "твоё", "наш", "наша", "наши", "наше", "ваш", "ваша", "ваши",
+    "ваше", "этот", "эта", "эти", "этого", "этой", "этих", "тот", "того",
+    "той", "тех", "какой", "какая", "какие", "какого", "какой", "каких",
+    "весь", "вся", "всё", "всех", "всем", "всей", "сам", "сама", "само",
+    "сами", "самого", "самой", "самих", "один", "одна", "одно", "одни",
+    "два", "три", "много", "мало", "больше", "меньше", "чуть", "про",
+    "бы", "ли", "же", "ну", "да", "нет", "ага", "угу", "ок", "окей",
+    # Russian - common verbs/adverbs/fillers
+    "есть", "будет", "будут", "буду", "будем", "будешь", "будете",
+    "вообще", "раз", "потом", "вроде", "лучше", "пока", "кстати",
+    "хотя", "либо", "ладно", "типа", "короче", "прям", "прямо",
+    "наверное", "возможно", "конечно", "точно", "именно", "особенно",
+    "обычно", "иногда", "всегда", "никогда", "часто", "редко",
+    "сразу", "снова", "опять", "вместе", "отдельно", "вместо",
+    "насчёт", "насчет", "кажется", "получается", "оказывается",
+    "нормально", "хорошо", "плохо", "быстро", "медленно",
+    "новый", "новая", "новое", "новые", "старый", "старая",
+    "другой", "другая", "другое", "другие", "первый", "второй",
+    "последний", "следующий", "предыдущий", "такой", "такая", "такое",
+    "знаю", "знаешь", "знает", "думаю", "думаешь", "думает",
+    "хочу", "хочешь", "хочет", "могу", "можешь", "может",
+    "делаю", "делаешь", "делает", "делать", "сделать", "сделал",
+    "смотри", "смотрю", "смотришь", "смотреть", "посмотри",
+    "говорю", "говоришь", "говорит", "сказал", "сказала",
+    "пойду", "пойдёшь", "пойдёт", "пошёл", "пошла", "идти",
+    "стал", "стала", "стало", "стали", "стать", "станет",
+    "дал", "дала", "дали", "дать", "давай", "давайте",
+    "взял", "взяла", "взяли", "взять", "возьму", "возьми",
+    "видел", "видела", "видели", "видишь", "вижу", "видно",
+    "понял", "поняла", "поняли", "понятно", "понимаю", "понимаешь",
+    "написал", "написала", "написали", "написать", "пишу", "пишешь",
+    "пришёл", "пришла", "пришли", "прийти", "приду", "придёт",
+    "ушёл", "ушла", "ушли", "уйти", "уйду", "уйдёт",
+    "нашёл", "нашла", "нашли", "найти", "найду", "найдёт",
+    "хотел", "хотела", "хотели", "хотеть",
 }
 
 
@@ -125,7 +208,7 @@ def most_used_words(
     top_n: int = 50,
     min_length: int = 3,
 ) -> list[dict]:
-    """Find most frequently used words (excluding stopwords).
+    """Find most frequently used words (excluding stopwords and emotes).
 
     Args:
         messages: List of messages to analyze
@@ -143,6 +226,13 @@ def most_used_words(
     if qualified_authors is None:
         qualified_authors = get_qualified_authors(messages)
 
+    # Collect all custom emote names to filter them out
+    emote_names: set[str] = set()
+    for msg in messages:
+        for emoji in msg.inline_emojis:
+            if emoji.name:
+                emote_names.add(emoji.name.lower())
+
     word_counter: Counter[str] = Counter()
 
     for msg in messages:
@@ -154,7 +244,12 @@ def most_used_words(
         for word in msg.content.lower().split():
             # Strip common punctuation
             clean = word.strip(".,!?;:\"'()[]{}<>-_")
-            if len(clean) >= min_length and clean not in STOPWORDS and clean.isalpha():
+            if (
+                len(clean) >= min_length
+                and clean not in STOPWORDS
+                and clean.isalpha()
+                and clean not in emote_names  # Skip custom emotes
+            ):
                 word_counter[clean] += 1
 
     return [
@@ -165,18 +260,21 @@ def most_used_words(
 
 def duplicate_messages(
     messages: list[Message],
-    min_length: int = 100,
+    min_length: int = 50,
     min_authors: int = 2,
+    min_instances: int = 2,
     top_n: int = 50,
 ) -> list[dict]:
     """Find exact duplicate message content posted by multiple authors.
 
     Filters for meaningful duplicates: long content, multiple authors.
+    Excludes emoji-only and URL-only messages.
 
     Args:
         messages: List of messages to analyze
-        min_length: Minimum content length to consider (default: 100 chars)
+        min_length: Minimum content length to consider (default: 50 chars)
         min_authors: Minimum unique authors required (default: 2)
+        min_instances: Minimum times message must appear (default: 2)
         top_n: Number of results to return (default: 50)
 
     Returns:
@@ -192,21 +290,24 @@ def duplicate_messages(
         if not msg.content or len(msg.content) < min_length:
             continue
         content = msg.content.strip()
+        # Skip emoji-only and URL-only messages
+        if _is_emoji_only(content) or _is_url_only(content):
+            continue
         if content not in content_data:
             content_data[content] = {"count": 0, "authors": set()}
         content_data[content]["count"] += 1
         content_data[content]["authors"].add(msg.author.name)
 
-    # Filter: ≥3 instances AND ≥min_authors unique authors
+    # Filter by min_instances and min_authors
     results = [
         {
-            "content_preview": content[:100] + ("..." if len(content) > 100 else ""),
+            "content_preview": content,  # Full content for display
             "count": data["count"],
             "authors": sorted(data["authors"]),
             "author_count": len(data["authors"]),
         }
         for content, data in content_data.items()
-        if data["count"] >= MIN_BEHAVIOR_INSTANCES and len(data["authors"]) >= min_authors
+        if data["count"] >= min_instances and len(data["authors"]) >= min_authors
     ]
 
     results = sorted(results, key=lambda x: x["count"], reverse=True)

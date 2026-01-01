@@ -103,7 +103,7 @@ def reply_chains(
 
     # For each message, trace back to root and compute chain length
     # chain_length = number of messages in chain (including root)
-    def get_chain_root_and_length(msg_id: str, max_depth: int = 100) -> tuple[str, int]:
+    def get_chain_root_and_length(msg_id: str, max_depth: int = 10000) -> tuple[str, int]:
         """Trace to root, return (root_id, chain_length)."""
         chain = [msg_id]
         current = msg_id

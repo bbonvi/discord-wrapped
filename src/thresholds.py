@@ -21,13 +21,23 @@ MIN_REPLIES = 5
 # Default timezone for time-based stats
 DEFAULT_TIMEZONE = "Europe/Moscow"
 
+# Author IDs to exclude from all rankings
+EXCLUDED_AUTHOR_IDS = {"404191446770515969"}
 
-def get_qualified_authors(messages: list[Message], min_messages: int = MIN_MESSAGES) -> set[str]:
+
+def get_qualified_authors(
+    messages: list[Message],
+    min_messages: int = MIN_MESSAGES,
+    exclude_bots: bool = True,
+    exclude_deleted: bool = True,
+) -> set[str]:
     """Return author IDs with at least min_messages.
 
     Args:
         messages: List of messages to analyze
         min_messages: Minimum message count to qualify (default: MIN_MESSAGES)
+        exclude_bots: If True, exclude bot accounts from qualified authors
+        exclude_deleted: If True, exclude "Deleted User" accounts
 
     Returns:
         Set of author IDs meeting the threshold
@@ -36,10 +46,27 @@ def get_qualified_authors(messages: list[Message], min_messages: int = MIN_MESSA
         return set()
 
     counts: Counter[str] = Counter()
+    bot_ids: set[str] = set()
+    deleted_ids: set[str] = set()
+
     for msg in messages:
         counts[msg.author.id] += 1
+        if msg.author.is_bot:
+            bot_ids.add(msg.author.id)
+        if msg.author.name == "Deleted User":
+            deleted_ids.add(msg.author.id)
 
-    return {author_id for author_id, count in counts.items() if count >= min_messages}
+    qualified = {author_id for author_id, count in counts.items() if count >= min_messages}
+
+    if exclude_bots:
+        qualified -= bot_ids
+    if exclude_deleted:
+        qualified -= deleted_ids
+
+    # Always exclude manually specified IDs
+    qualified -= EXCLUDED_AUTHOR_IDS
+
+    return qualified
 
 
 def filter_qualified_authors(results: list[dict], qualified: set[str]) -> list[dict]:

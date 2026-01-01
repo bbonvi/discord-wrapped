@@ -56,20 +56,31 @@ def top_attachment_posters(
     return filter_qualified_authors(results, qualified_authors)
 
 
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tiff", ".svg", ".ico", ".heic", ".heif"}
+VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".flv", ".wmv", ".m4v", ".mpeg", ".mpg"}
+
+
 def _categorize_attachment(content_type: str | None, file_name: str) -> str:
     """Categorize attachment into image, video, gif, or other."""
+    file_lower = file_name.lower()
+    ext = "." + file_lower.rsplit(".", 1)[-1] if "." in file_lower else ""
+
     # GIF detection: content_type or file extension
     if content_type and "gif" in content_type.lower():
         return "gif"
-    if file_name.lower().endswith(".gif"):
+    if ext == ".gif":
         return "gif"
 
-    # Image detection
+    # Image detection: content_type or file extension
     if content_type and content_type.startswith("image/"):
         return "image"
+    if ext in IMAGE_EXTENSIONS:
+        return "image"
 
-    # Video detection
+    # Video detection: content_type or file extension
     if content_type and content_type.startswith("video/"):
+        return "video"
+    if ext in VIDEO_EXTENSIONS:
         return "video"
 
     return "other"
@@ -236,6 +247,13 @@ def link_sharers(
     return filter_qualified_authors(results, qualified_authors)
 
 
+# Domains to exclude from link breakdown (GIF/media hosting, CDNs)
+IGNORED_DOMAINS = {
+    "tenor.com", "giphy.com", "gfycat.com", "imgur.com",
+    "cdn.discordapp.com", "media.discordapp.net",
+}
+
+
 def link_domain_breakdown(
     messages: list[Message],
     qualified_authors: set[str] | None = None,
@@ -250,7 +268,7 @@ def link_domain_breakdown(
 
     Returns:
         List of dicts with domain, count, sorted descending by count.
-        Only counts links from qualified authors.
+        Only counts links from qualified authors. Excludes GIF/media hosting.
     """
     if not messages:
         return []
@@ -270,7 +288,9 @@ def link_domain_breakdown(
                 domain = parsed.netloc.lower()
                 if domain.startswith("www."):
                     domain = domain[4:]
-                domain_counts[domain] += 1
+                # Skip ignored domains
+                if domain not in IGNORED_DOMAINS:
+                    domain_counts[domain] += 1
 
     results = [
         {"domain": domain, "count": count}

@@ -155,3 +155,40 @@ class TestDuplicateMessages:
         result = duplicate_messages(full_export.messages, min_length=10, min_authors=2)
         for item in result:
             assert item["author_count"] >= 2
+
+    def test_excludes_emoji_only_messages(self, make_message):
+        """Emoji-only duplicates should be excluded."""
+        emoji_content = "😀" * 50  # 50 emojis = 200 chars (>100 min_length)
+        messages = [
+            make_message(id="1", author_id="u1", author_name="Alice", content=emoji_content),
+            make_message(id="2", author_id="u2", author_name="Bob", content=emoji_content),
+            make_message(id="3", author_id="u3", author_name="Charlie", content=emoji_content),
+        ]
+        result = duplicate_messages(messages, min_length=10, min_authors=2)
+        assert len(result) == 0
+
+    def test_excludes_url_only_messages(self, make_message):
+        """URL-only duplicates should be excluded."""
+        url_content = "https://example.com/very/long/path/to/something/important/file.html?param=value&another=thing"
+        # Make it long enough
+        long_url = url_content + "x" * 50
+        # Actually, let's use just URL without extra chars
+        pure_url = "https://example.com/" + "a" * 100  # Long URL
+        messages = [
+            make_message(id="1", author_id="u1", author_name="Alice", content=pure_url),
+            make_message(id="2", author_id="u2", author_name="Bob", content=pure_url),
+            make_message(id="3", author_id="u3", author_name="Charlie", content=pure_url),
+        ]
+        result = duplicate_messages(messages, min_length=10, min_authors=2)
+        assert len(result) == 0
+
+    def test_includes_text_with_emojis(self, make_message):
+        """Messages with text AND emojis should be included."""
+        content = "This is a meaningful message with some text " + "a" * 60 + " 😀"
+        messages = [
+            make_message(id="1", author_id="u1", author_name="Alice", content=content),
+            make_message(id="2", author_id="u2", author_name="Bob", content=content),
+            make_message(id="3", author_id="u3", author_name="Charlie", content=content),
+        ]
+        result = duplicate_messages(messages, min_length=10, min_authors=2)
+        assert len(result) == 1
