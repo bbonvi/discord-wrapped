@@ -28,10 +28,15 @@ class TestHelperFunctions:
         assert _format_number(1000.5) == "1 000,50"
 
     def test_format_seconds(self):
-        assert _format_seconds(30) == "30.0 сек"
-        assert _format_seconds(90) == "1.5 мин"
-        assert _format_seconds(3600) == "1.0 ч"
-        assert _format_seconds(7200) == "2.0 ч"
+        # Default is English
+        assert _format_seconds(30, "en") == "30.0 sec"
+        assert _format_seconds(90, "en") == "1.5 min"
+        assert _format_seconds(3600, "en") == "1.0 h"
+        assert _format_seconds(7200, "en") == "2.0 h"
+        # Russian
+        assert _format_seconds(30, "ru") == "30.0 сек"
+        assert _format_seconds(90, "ru") == "1.5 мин"
+        assert _format_seconds(3600, "ru") == "1.0 ч"
 
     def test_format_percent(self):
         assert _format_percent(0.5) == "50.0%"
@@ -46,7 +51,8 @@ class TestHelperFunctions:
         assert _medal(10) == ""
 
     def test_leaderboard_empty(self):
-        assert _leaderboard([], "count", "элементов") == "_Нет данных_\n"
+        assert _leaderboard([], "count", "items", "en") == "_No data_\n"
+        assert _leaderboard([], "count", "элементов", "ru") == "_Нет данных_\n"
 
     def test_leaderboard_basic(self):
         items = [
@@ -54,25 +60,26 @@ class TestHelperFunctions:
             {"author_id": "2", "author_name": "Bob", "count": 50},
             {"author_id": "3", "author_name": "Charlie", "count": 25},
         ]
-        result = _leaderboard(items, "count", "сообщений")
+        result = _leaderboard(items, "count", "messages", "en")
         assert "🥇 <@1>" in result
-        assert "100 сообщений" in result
+        assert "100 messages" in result
         assert "🥈 <@2>" in result
         assert "🥉 <@3>" in result
 
     def test_leaderboard_respects_top_n(self):
         items = [{"author_id": str(i), "author_name": f"User{i}", "count": 100-i} for i in range(20)]
-        result = _leaderboard(items, "count", "items", top_n=5)
+        result = _leaderboard(items, "count", "items", "en", top_n=5)
         assert "<@0>" in result
         assert "<@4>" in result
         assert "<@5>" not in result
 
     def test_bar_chart_empty(self):
-        assert _bar_chart({}) == "_Нет данных_\n"
+        assert _bar_chart({}, "en") == "_No data_\n"
+        assert _bar_chart({}, "ru") == "_Нет данных_\n"
 
     def test_bar_chart_basic(self):
         data = {"A": 10, "B": 5}
-        result = _bar_chart(data)
+        result = _bar_chart(data, "en")
         assert "A" in result
         assert "B" in result
         assert "▪" in result
@@ -161,10 +168,11 @@ class TestFormatMarkdown:
         assert "#general" in result
 
     def test_includes_date_range(self, minimal_stats_data):
+        # Default is now English
         result = format_markdown(minimal_stats_data)
-        assert "1 января 2024" in result
-        assert "31 декабря 2024" in result
-        assert "365 дней" in result
+        assert "1 January 2024" in result
+        assert "31 December 2024" in result
+        assert "365 days" in result
 
     def test_includes_summary_stats(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
@@ -174,18 +182,18 @@ class TestFormatMarkdown:
     def test_includes_top_posters(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
         assert "<@1>" in result  # Discord mention format
-        assert "5 000 сообщений" in result
+        assert "5 000 messages" in result
 
     def test_includes_timezone_footer(self, minimal_stats_data):
         result = format_markdown(minimal_stats_data)
-        assert "Часовой пояс: UTC" in result
+        assert "Timezone: UTC" in result
 
     def test_handles_empty_stats_gracefully(self, minimal_stats_data):
         """Empty arrays should not cause errors."""
         minimal_stats_data["stats"]["top_posters"] = []
         result = format_markdown(minimal_stats_data)
         assert isinstance(result, str)
-        assert "Самые активные участники" in result
+        assert "Most Active Members" in result
 
 
 class TestCLIMarkdownOutput:
@@ -243,3 +251,37 @@ class TestCLIMarkdownOutput:
         assert result.returncode == 0
         assert output_path.exists()
         assert not md_path.exists()
+
+    def test_lang_english_default(self, full_fixture_path, tmp_path):
+        """Default language should be English."""
+        output_path = tmp_path / "output.json"
+        md_path = output_path.with_suffix(".md")
+
+        result = subprocess.run(
+            ["uv", "run", "python", "wrapped.py", str(full_fixture_path),
+             "-o", str(output_path), "-f", "markdown", "--timezone", "UTC"],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0
+        content = md_path.read_text()
+        assert "Most Active Members" in content
+        assert "Channel:" in content
+        assert "Канал" not in content
+
+    def test_lang_russian_explicit(self, full_fixture_path, tmp_path):
+        """--lang ru should produce Russian output."""
+        output_path = tmp_path / "output.json"
+        md_path = output_path.with_suffix(".md")
+
+        result = subprocess.run(
+            ["uv", "run", "python", "wrapped.py", str(full_fixture_path),
+             "-o", str(output_path), "-f", "markdown", "--lang", "ru", "--timezone", "UTC"],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0
+        content = md_path.read_text()
+        assert "Самые активные участники" in content
+        assert "Канал:" in content
+        assert "Channel:" not in content

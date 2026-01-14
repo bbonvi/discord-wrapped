@@ -198,6 +198,13 @@ def main():
         default="json",
         help="Output format: json, markdown, or both (default: json)"
     )
+    parser.add_argument(
+        "--lang",
+        type=str,
+        choices=["en", "ru"],
+        default="en",
+        help="Output language for markdown: en (English) or ru (Russian) (default: en)"
+    )
 
     args = parser.parse_args()
 
@@ -257,7 +264,7 @@ def main():
 
     if output_format in ("markdown", "both"):
         log(f"Writing Markdown to {md_path}...", args.quiet)
-        markdown_content = format_markdown(output)
+        markdown_content = format_markdown(output, lang=args.lang)
         with open(md_path, "w", encoding="utf-8") as f:
             f.write(markdown_content)
 
