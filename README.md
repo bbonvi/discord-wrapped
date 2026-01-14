@@ -74,6 +74,26 @@ Analyzes Discord chat export JSON (from [DiscordChatExporter](https://github.com
 - **Active Users Count** — unique participants
 - **Date Range Coverage** — export timespan
 
+## Exporting Chat History
+
+Use [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) to export your Discord channel:
+
+```bash
+DISCORD_TOKEN='your_token_here' docker run -it --rm \
+    -v "/path/to/output:/out" \
+    tyrrrz/discordchatexporter:stable \
+    export \
+    -c "CHANNEL_ID" \
+    -t "$DISCORD_TOKEN" \
+    -f Json \
+    --utc \
+    --after "2025-01-01" \
+    --before "2026-01-01" \
+    -o "/out/"
+```
+
+See [DiscordChatExporter wiki](https://github.com/Tyrrrz/DiscordChatExporter/wiki) for obtaining your token and channel IDs.
+
 ## Input Format
 
 Expects JSON from DiscordChatExporter with structure:
@@ -101,8 +121,28 @@ Expects JSON from DiscordChatExporter with structure:
 ## Usage
 
 ```bash
-uv run wrapped.py exports/channel-export.json --output results/
+# JSON output (default)
+uv run python wrapped.py export.json -o results.json
+
+# Markdown output (English)
+uv run python wrapped.py export.json -f markdown -o results.json
+
+# Markdown output (Russian)
+uv run python wrapped.py export.json -f markdown --lang ru -o results.json
+
+# Both JSON and Markdown
+uv run python wrapped.py export.json -f both -o results.json
 ```
+
+### Options
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `-o, --output` | Output file path | `wrapped_results.json` |
+| `-f, --format` | Output format: `json`, `markdown`, `both` | `json` |
+| `--lang` | Markdown language: `en`, `ru` | `en` |
+| `--timezone` | Timezone for time-based stats | `Europe/Moscow` |
+| `-q, --quiet` | Suppress progress output | — |
 
 ## Environment Variables
 
@@ -117,9 +157,10 @@ export EXCLUDED_AUTHOR_IDS="123456789,987654321"
 
 ## Output
 
-JSON files per category + optional HTML/image renders for sharing.
+- **JSON** — structured stats data for further processing
+- **Markdown** — human-readable report with Discord formatting (mentions, custom emojis)
 
 ## Requirements
 
-- Python 3.11+
-- Dependencies in `requirements.txt`
+- Python 3.13+
+- [uv](https://docs.astral.sh/uv/) for dependency management
