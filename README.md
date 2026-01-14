@@ -101,7 +101,18 @@ Expects JSON from DiscordChatExporter with structure:
 ## Usage
 
 ```bash
-python wrapped.py exports/channel-export.json --output results/
+uv run wrapped.py exports/channel-export.json --output results/
+```
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `EXCLUDED_AUTHOR_IDS` | Comma-separated Discord user IDs to exclude from all rankings |
+
+Example:
+```bash
+export EXCLUDED_AUTHOR_IDS="123456789,987654321"
 ```
 
 ## Output

@@ -3,6 +3,7 @@
 Thresholds ensure users with minimal activity don't appear in rankings,
 preventing statistical noise from casual participants.
 """
+import os
 from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -21,8 +22,11 @@ MIN_REPLIES = 5
 # Default timezone for time-based stats
 DEFAULT_TIMEZONE = "Europe/Moscow"
 
-# Author IDs to exclude from all rankings
-EXCLUDED_AUTHOR_IDS = {"404191446770515969"}
+# Author IDs to exclude from all rankings (comma-separated in env var)
+_excluded_ids_raw = os.environ.get("EXCLUDED_AUTHOR_IDS", "")
+EXCLUDED_AUTHOR_IDS: set[str] = {
+    id_.strip() for id_ in _excluded_ids_raw.split(",") if id_.strip()
+}
 
 
 def get_qualified_authors(

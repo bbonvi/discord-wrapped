@@ -1,8 +1,9 @@
 [project]
-name = "chat"
+name = "discord-wrapped"
 version = "0.1.0"
 description = "Discord Wrapped - Statistics generator for Discord chat exports"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.13"
 dependencies = []
 
